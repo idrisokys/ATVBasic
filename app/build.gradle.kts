@@ -15,6 +15,8 @@ android {
         // Rust yerel kütüphanesi (native/): Android TV kutularının çoğu 32 bit (armeabi-v7a) olduğundan ikisi de derlenir.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
+    // Yalnızca Türkçe ve İngilizce paketlenir (varsayılan: İngilizce, values-tr: Türkçe)
+    androidResources { localeFilters += listOf("tr", "en") }
 
     // Optional stable release signing. Without it the debug key is used, and a debug key that is
     // regenerated on every CI run makes each APK refuse to install over the previous one.

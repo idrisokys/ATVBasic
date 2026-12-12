@@ -1,3 +1,7 @@
+[English](README.en.md) · **Türkçe** · Ekosistem: [docs/ECOSYSTEM.tr.md](docs/ECOSYSTEM.tr.md)
+
+![Ekosistem](docs/architecture-tr.png)
+
 appops set io.github.idrisokys.atvbasic MANAGE_EXTERNAL_STORAGE allow
 
 appops set io.github.idrisokys.atvbasic SYSTEM_ALERT_WINDOW allow

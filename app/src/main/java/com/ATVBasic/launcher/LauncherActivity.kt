@@ -84,7 +84,8 @@ class LauncherActivity : Activity() {
         }
     }
     private val dateFormat: DateTimeFormatter =
-        DateTimeFormatter.ofPattern("d MMMM EEEE", Locale.forLanguageTag("tr-TR"))
+        if (Locale.getDefault().language == "tr") DateTimeFormatter.ofPattern("d MMMM EEEE", Locale.getDefault())
+        else DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDefault())
 
     private val slots = ArrayList<View>(DOCK_SLOTS)
     private val dockPkgs = arrayOfNulls<String>(DOCK_SLOTS)
