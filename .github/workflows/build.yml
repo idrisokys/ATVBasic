@@ -107,6 +107,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: ${{ steps.msg.outputs.subject }}
           body_path: release_notes.md
+          generate_release_notes: true   # "What's Changed" + "Full Changelog" bağlantısı eklenir
           files: |
             ATVBasic.apk
             ATVBasic-source.zip
