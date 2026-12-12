@@ -1,36 +1,39 @@
-name: Build ATV Basic APK
+name: APK Derle
 
 on:
+  workflow_dispatch:      # Actions sekmesinden elle başlatmak için
   push:
-    branches: [main]
-  workflow_dispatch:
+    branches: [ main, master ]
 
 permissions:
-  contents: write
+  contents: write         # Release oluşturmak için
 
 concurrency:
   group: release
   cancel-in-progress: false
-  queue: max
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 0   # commit mesajı + kaynak kod arşivi için
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
-      - name: Accept Android SDK licenses
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.6.0   # gradle-wrapper.properties ile aynı
+
+      - name: Android SDK lisanslarını kabul et
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
+      # Rust yerel kütüphanesi (native/): cargo-ndk, ubuntu üzerindeki hazır Android NDK'yı kullanır
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi
@@ -50,6 +53,60 @@ jobs:
       - name: Rust testleri (native/)
         run: (cd native && cargo test --release)
 
-      - uses: gradle/actions/setup-gradle@v5
+      - name: Release APK derle
+        run: |
+          set -o pipefail
+          gradle assembleRelease --no-daemon 2>&1 | tee build.log
+
+      # Derleme başarısız olursa asıl hata satırlarını "Annotations" bölümüne ve özet sayfasına yazar
+      - name: Hata özeti
+        if: failure()
+        run: |
+          {
+            grep -E -A4 --no-group-separator "Error:$|^ERROR|ERROR:" build.log || true
+            grep -E "Duplicate class|What went wrong|Execution failed|^e: |Could not |Unresolved reference|AAPT|resource .* not found|Manifest merger|Caused by" build.log || true
+            f=app/build/outputs/logs/manifest-merger-release-report.txt
+            [ -f "$f" ] && grep -E -A3 --no-group-separator "ERROR|Error" "$f" || true
+          } | cut -c1-300 | awk '!seen[$0]++' | head -50 > errs.txt
+          echo '### Gradle hata özeti' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; cat errs.txt >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+          msg=$(sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g' errs.txt)
+          echo "::error title=Gradle hatasi::${msg}"
+
+      # Release dosyaları: ATVBasic.apk + kaynak kod zip'i
+      - name: Release dosyalarını hazırla
+        run: |
+          cp "$(ls app/build/outputs/apk/release/*.apk | head -1)" ATVBasic.apk
+          git archive --format=zip --prefix=ATVBasic/ -o ATVBasic-source.zip HEAD
+          ls -l ATVBasic.apk ATVBasic-source.zip
+
+      # Release başlığı = commit konusu, açıklama = commit mesajının tamamı
+      - name: Commit bilgisini al
+        id: msg
+        run: |
+          echo "subject=$(git log -1 --pretty=%s)" >> "$GITHUB_OUTPUT"
+          {
+            git log -1 --pretty=%B
+            echo
+            echo "---"
+            echo "Commit: \`$(git log -1 --pretty=%h)\` · Yazar: $(git log -1 --pretty=%an)"
+          } > release_notes.md
+
+      - name: APK'yı yükle
+        uses: actions/upload-artifact@v4
         with:
-          gradle-version:
+          name: ATVBasic
+          path: |
+            ATVBasic.apk
+            ATVBasic-source.zip
+
+      - name: Release yayınla
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ steps.msg.outputs.subject }}
+          body_path: release_notes.md
+          files: |
+            ATVBasic.apk
+            ATVBasic-source.zip
