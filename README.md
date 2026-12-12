@@ -13,7 +13,7 @@ Gereksiz hiçbir şey yok: duvar kağıdı, saat, tarih ve favori uygulamaların
 
 ### 🏠 Sade ana ekran
 - Tam ekran güzel bir duvar kağıdı
-- Saat ve tarih (Türkçe)
+- Saat ve tarih
 - En sevdiğin 6 uygulama altta, tek satırda hazır bekler
 
 ### 📱 Tüm uygulamalar
