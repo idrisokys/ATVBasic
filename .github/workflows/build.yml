@@ -73,32 +73,19 @@ jobs:
           msg=$(sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g' errs.txt)
           echo "::error title=Gradle hatasi::${msg}"
 
-      # Release dosyaları: ATVBasic.apk + kaynak kod zip'i
-      - name: Release dosyalarını hazırla
-        run: |
-          cp "$(ls app/build/outputs/apk/release/*.apk | head -1)" ATVBasic.apk
-          git archive --format=zip --prefix=ATVBasic/ -o ATVBasic-source.zip HEAD
-          ls -l ATVBasic.apk ATVBasic-source.zip
+      - name: Release dosyasını hazırla
+        run: cp "$(ls app/build/outputs/apk/release/*.apk | head -1)" ATVBasic.apk
 
-      # Release başlığı = commit konusu, açıklama = commit mesajının tamamı
-      - name: Commit bilgisini al
+      # Release başlığı = commit konusu
+      - name: Commit konusunu al
         id: msg
-        run: |
-          echo "subject=$(git log -1 --pretty=%s)" >> "$GITHUB_OUTPUT"
-          {
-            git log -1 --pretty=%B
-            echo
-            echo "---"
-            echo "Commit: \`$(git log -1 --pretty=%h)\` · Yazar: $(git log -1 --pretty=%an)"
-          } > release_notes.md
+        run: echo "subject=$(git log -1 --pretty=%s)" >> "$GITHUB_OUTPUT"
 
       - name: APK'yı yükle
         uses: actions/upload-artifact@v4
         with:
           name: ATVBasic
-          path: |
-            ATVBasic.apk
-            ATVBasic-source.zip
+          path: ATVBasic.apk
 
       - name: Release yayınla
         uses: softprops/action-gh-release@v2
@@ -106,8 +93,5 @@ jobs:
           tag_name: v${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           name: ${{ steps.msg.outputs.subject }}
-          body_path: release_notes.md
           generate_release_notes: true   # "What's Changed" + "Full Changelog" bağlantısı eklenir
-          files: |
-            ATVBasic.apk
-            ATVBasic-source.zip
+          files: ATVBasic.apk
