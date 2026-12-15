@@ -361,9 +361,35 @@ class LauncherActivity : Activity() {
                         closeDrawer(true)
                         return true
                     }
+                // Inside the app grid Right/Left never leave the row: past the last tile of a
+                // row (also the shorter, last row) the selection wraps to the row's first tile,
+                // and Left on the first tile wraps to the row's last tile. Endless in both ways.
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_LEFT ->
+                    if (drawerOpen && f === grid && wrapInRow(e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)) {
+                        return true
+                    }
             }
         }
         return super.dispatchKeyEvent(e)
+    }
+
+    /**
+     * Moves the grid selection one tile right/left, wrapping inside the current row.
+     * Returns false when the system should handle the key as usual (nothing selected).
+     */
+    private fun wrapInRow(right: Boolean): Boolean {
+        val count = adapter.count
+        val pos = grid.selectedItemPosition
+        if (count == 0 || pos < 0 || pos >= count) return false
+        val rowStart = pos - pos % COLUMNS
+        val rowEnd = minOf(rowStart + COLUMNS, count) - 1 // last existing tile of this row
+        val target = if (right) {
+            if (pos >= rowEnd) rowStart else pos + 1
+        } else {
+            if (pos <= rowStart) rowEnd else pos - 1
+        }
+        if (target != pos) grid.setSelection(target)
+        return true // consumed: focus can no longer jump to the views above
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
