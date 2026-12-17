@@ -107,15 +107,5 @@ Testler: `cd qshare_core && cargo test --release` ve `cd native && cargo test --
 Yerelde derlemek için: `gradle wrapper --gradle-version 9.6.0` komutunu bir kez çalıştırıp
 `./gradlew assembleRelease` kullan (ya da projeyi Android Studio ile aç).
 
-### Sabit imza (güncellemelerin üstüne kurulabilmesi için)
-Anahtar verilmezse her derleme farklı bir debug anahtarıyla imzalanır ve yeni APK eskisinin üstüne
-kurulamaz (önce kaldırmak gerekir). Bunu önlemek için bir kez anahtar üretip GitHub
-**Settings → Secrets and variables → Actions** altına şu dört secret'ı ekle:
-
-- `KEYSTORE_BASE64` (`base64 -w0 release.jks` çıktısı)
-- `KEYSTORE_PASSWORD`
-- `KEY_ALIAS`
-- `KEY_PASSWORD`
-
-Yerelde aynı işi `ATV_KEYSTORE_FILE`, `ATV_KEYSTORE_PASSWORD`, `ATV_KEY_ALIAS`, `ATV_KEY_PASSWORD`
-ortam değişkenleri yapar.
+### Sabit imza
+Debug ve release derlemeleri depodaki `app/sabit.keystore` ile imzalanır. Her sürüm aynı imzayı taşır ve eskisinin üstüne kurulur. Ek ayar ya da secret gerekmez.

@@ -18,26 +18,13 @@ android {
     // Yalnızca Türkçe ve İngilizce paketlenir (varsayılan: İngilizce, values-tr: Türkçe)
     androidResources { localeFilters += listOf("tr", "en") }
 
-    // Optional stable release signing. Without it the debug key is used, and a debug key that is
-    // regenerated on every CI run makes each APK refuse to install over the previous one.
-    // Provide ATV_KEYSTORE_FILE, ATV_KEYSTORE_PASSWORD, ATV_KEY_ALIAS and ATV_KEY_PASSWORD
-    // (environment variables) to sign every build with the same key.
+    // Tüm uygulamalarda ortak sabit anahtar: her sürüm eskisinin üstüne kurulur
     signingConfigs {
-        // Repoda duran sabit debug anahtarı: Mac'te ve GitHub'da derlenen APK'lar aynı imzayı taşır.
-        getByName("debug") {
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
-        }
-        val keystore = providers.environmentVariable("ATV_KEYSTORE_FILE").orNull
-        if (keystore != null && file(keystore).isFile) {
-            create("release") {
-                storeFile = file(keystore)
-                storePassword = providers.environmentVariable("ATV_KEYSTORE_PASSWORD").orNull
-                keyAlias = providers.environmentVariable("ATV_KEY_ALIAS").orNull
-                keyPassword = providers.environmentVariable("ATV_KEY_PASSWORD").orNull
-            }
+        create("sabit") {
+            storeFile = file("sabit.keystore")
+            storePassword = "webdav123"
+            keyAlias = "webdav"
+            keyPassword = "webdav123"
         }
     }
 
@@ -54,8 +41,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            signingConfig = signingConfigs.findByName("release")
-                ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("sabit")
+        }
+        debug {
+            signingConfig = signingConfigs.getByName("sabit")
         }
     }
 

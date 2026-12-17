@@ -8,7 +8,7 @@ captures/
 .DS_Store
 *.jks
 *.keystore
-!app/debug.keystore
+!app/sabit.keystore
 
 # Rust
 native/target/

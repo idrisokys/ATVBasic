@@ -99,11 +99,4 @@ Tests: `cd qshare_core && cargo test --release` and `cd native && cargo test --r
 To build locally: run `gradle wrapper --gradle-version 9.6.0` once, then use `./gradlew assembleRelease` (or open the project in Android Studio).
 
 ### Fixed signing (so updates install over the old version)
-Without a key every build is signed with a different debug key and a new APK cannot be installed over the old one (you must uninstall first). To avoid this, generate a key once and add these four secrets under GitHub **Settings → Secrets and variables → Actions**:
-
-- `KEYSTORE_BASE64` (output of `base64 -w0 release.jks`)
-- `KEYSTORE_PASSWORD`
-- `KEY_ALIAS`
-- `KEY_PASSWORD`
-
-Locally, the `ATV_KEYSTORE_FILE`, `ATV_KEYSTORE_PASSWORD`, `ATV_KEY_ALIAS`, `ATV_KEY_PASSWORD` environment variables do the same.
+Debug and release builds are signed with `app/sabit.keystore` from the repo, so every version carries the same signature and installs over the previous one. No extra setup or secrets are needed.
