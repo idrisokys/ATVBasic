@@ -23,6 +23,13 @@ android {
     // Provide ATV_KEYSTORE_FILE, ATV_KEYSTORE_PASSWORD, ATV_KEY_ALIAS and ATV_KEY_PASSWORD
     // (environment variables) to sign every build with the same key.
     signingConfigs {
+        // Repoda duran sabit debug anahtarı: Mac'te ve GitHub'da derlenen APK'lar aynı imzayı taşır.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         val keystore = providers.environmentVariable("ATV_KEYSTORE_FILE").orNull
         if (keystore != null && file(keystore).isFile) {
             create("release") {
